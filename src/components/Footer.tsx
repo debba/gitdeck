@@ -1,4 +1,5 @@
 import { APP_VERSION } from "../version";
+import { ProjectLinks } from "./ProjectLinks";
 import { useI18n } from "../i18n/I18nProvider";
 
 interface FooterProps {
@@ -18,6 +19,7 @@ export function Footer({ onContributorsClick, onChangelogClick }: FooterProps) {
           <span className="app-footer-version">v{APP_VERSION}</span>
         </span>
         <div className="app-footer-links">
+          <ProjectLinks />
           <a className="app-footer-link" href="https://github.com/debba/gitdeck" target="_blank" rel="noreferrer" aria-label="GitHub">
             <GithubIcon />
             <span>GitHub</span>

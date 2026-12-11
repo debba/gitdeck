@@ -244,6 +244,8 @@ export const it: Record<keyof typeof en, string> = {
   "auth.success": "Autenticato. Caricamento della dashboard...",
   "auth.expired": "Codice dispositivo scaduto. Riprova.",
   "auth.denied": "Accesso negato.",
+  "project.downloadIos": "Scarica per iOS",
+  "project.donate": "Fai una donazione",
   "footer.craftedBy": "Realizzato da",
   "footer.contributors": "Contributori",
   "footer.changelog": "Changelog",
