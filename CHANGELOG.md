@@ -1,3 +1,13 @@
+## [1.0.11](https://github.com/debba/gitdeck/compare/v1.0.10...v1.0.11) (2026-12-11)
+
+### Features
+
+* Download Gitdeck for iOS from the App Store or support development through GitHub Sponsors using links on the sign-in screen and in the dashboard footer.
+
+### Bug Fixes
+
+* Keep CI, digests, and repository insights loading when another view cancels a shared request.
+
 ## [1.0.10](https://github.com/debba/gitdeck/compare/v1.0.9...v1.0.10) (2026-11-14)
 
 ### Features
