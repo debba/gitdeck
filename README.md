@@ -133,6 +133,8 @@ The server reads its configuration from environment variables:
 | `GITLAB_REDIRECT_URI`  | no       | inferred from request                          | Exact GitLab OAuth callback URL, ending in `/api/auth/gitlab/callback` |
 | `GITLAB_OAUTH_INSTANCE_URL` | no  | `https://gitlab.com`                           | GitLab instance on which the configured OAuth app is registered |
 | `OPENAI_DIGEST_MODEL`  | no       | `gpt-4.1-mini`                                 | Model used for digest narratives                 |
+| `OPENAI_BASE_URL`      | no       | `https://api.openai.com/v1`                    | Base URL of an OpenAI-compatible API (a proxy, LiteLLM, Ollama) |
+| `OPENAI_API_MODE`      | no       | `responses`                                    | `responses` (OpenAI Responses API) or `chat` (Chat Completions, for servers that only implement it) |
 | `GITDECK_DIAGNOSTICS`  | no       | —                                              | Set to `1` to log provider call durations        |
 
 ### Authentication modes
@@ -222,6 +224,8 @@ GITHUB_CLIENT_ID=Iv1.xxxxxxxxxxxxxxxx
 OPENAI_API_KEY=sk-...
 # Optional overrides
 # OPENAI_DIGEST_MODEL=gpt-4.1-mini
+# OPENAI_BASE_URL=http://my-proxy:4000/v1
+# OPENAI_API_MODE=chat
 # GITHUB_OAUTH_SCOPES=repo read:org project read:user user:email
 EOF
 docker compose up -d --build
@@ -240,7 +244,7 @@ docker run -d --name gitdeck \
   gitdeck
 ```
 
-The container forwards `GITHUB_CLIENT_ID`, `GITHUB_OAUTH_SCOPES`, `OPENAI_API_KEY` and `OPENAI_DIGEST_MODEL` from the host environment (or `.env` with Compose) — see [Configuration](#configuration) for the full list. It sets `HOST=0.0.0.0` so the server is reachable from outside. To wipe the stored token (full logout) remove the volume: `docker volume rm gitdeck-data`.
+The container forwards `GITHUB_CLIENT_ID`, `GITHUB_OAUTH_SCOPES`, `OPENAI_API_KEY`, `OPENAI_DIGEST_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_MODE` from the host environment (or `.env` with Compose) — see [Configuration](#configuration) for the full list. It sets `HOST=0.0.0.0` so the server is reachable from outside. To wipe the stored token (full logout) remove the volume: `docker volume rm gitdeck-data`.
 
 ## Test & type-check
 
