@@ -70,7 +70,16 @@ export function swr<T>(
 
   if (!fresh) {
     const existing = inflight.get(key) as Promise<T> | undefined;
-    if (existing) return { cached, fresh: false, source: "inflight", promise: existing };
+    if (existing) {
+      // The shared request carries the first caller's signal. If that caller aborts but this one
+      // did not, retry with our own signal instead of inheriting the first caller's AbortError.
+      const promise = existing.catch((error: unknown) => {
+        const ownerAborted = error instanceof DOMException && error.name === "AbortError";
+        if (!ownerAborted || signal?.aborted) throw error;
+        return swr<T>(key, fetcher, options).promise;
+      });
+      return { cached, fresh: false, source: "inflight", promise };
+    }
   }
 
   const promise = runFetch();
