@@ -12,6 +12,7 @@ import {
 import appLogo from "../assets/app-logo-mark.svg";
 import { useI18n } from "../i18n/I18nProvider";
 import { ProviderLogo } from "./common/ProviderLogo";
+import { ProjectLinks } from "./ProjectLinks";
 import { gitLabTokenSettingsUrl, isSameGitLabInstance } from "../utils/gitlab";
 
 interface AuthGateProps {
@@ -373,6 +374,11 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
             <span aria-hidden="true">←</span> {t("auth.changeProvider")}
           </button>
         ) : null}
+        {step === "choose" && (
+          <div className="auth-project-links">
+            <ProjectLinks />
+          </div>
+        )}
       </div>
     </div>
   );

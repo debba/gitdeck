@@ -242,6 +242,8 @@ export const en = {
   "auth.success": "Authenticated. Loading dashboard...",
   "auth.expired": "Device code expired. Please start again.",
   "auth.denied": "Access was denied.",
+  "project.downloadIos": "Download for iOS",
+  "project.donate": "Donate",
   "footer.craftedBy": "Crafted by",
   "footer.contributors": "Contributors",
   "footer.changelog": "Changelog",

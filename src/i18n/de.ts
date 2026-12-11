@@ -244,6 +244,8 @@ export const de: Partial<Record<keyof typeof en, string>> = {
   "auth.success": "Authentifiziert. Dashboard wird geladen...",
   "auth.expired": "Gerätecode abgelaufen. Bitte erneut starten.",
   "auth.denied": "Zugriff verweigert.",
+  "project.downloadIos": "Für iOS laden",
+  "project.donate": "Spenden",
   "footer.craftedBy": "Erstellt von",
   "footer.contributors": "Mitwirkende",
   "footer.changelog": "Changelog",

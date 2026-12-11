@@ -52,6 +52,14 @@
   pointer-events: none;
 }
 
+.auth-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
 .auth-brand {
   display: flex;
   align-items: center;

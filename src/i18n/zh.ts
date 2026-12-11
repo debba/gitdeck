@@ -244,6 +244,8 @@ export const zh: Partial<Record<keyof typeof en, string>> = {
   "auth.success": "已认证。正在加载 dashboard...",
   "auth.expired": "设备代码已过期。请重新开始。",
   "auth.denied": "访问被拒绝。",
+  "project.downloadIos": "下载 iOS 版",
+  "project.donate": "捐赠",
   "footer.craftedBy": "创建者",
   "footer.contributors": "贡献者",
   "footer.changelog": "Changelog",

@@ -59,6 +59,7 @@
   }
   @media (max-width: 720px) {
     .app-footer-inner { justify-content: center; text-align: center; }
+    .app-footer-links { justify-content: center; }
   }
 
   /* Welcome modal */
