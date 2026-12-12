@@ -313,12 +313,13 @@ export function App() {
   }, [tab, authState, activeAccountId]);
 
   useEffect(() => {
-    if (authState !== "authenticated" || tab !== "stars" || !starsEnabled) return;
-    const cached = peek<ReceivedStarsData>(CACHE_KEY.stars);
+    if (authState !== "authenticated" || tab !== "stars" || !starsEnabled || accountsLoading) return;
+    const cacheKey = `${CACHE_KEY.stars}:${activeAccountId ?? authLogin}`;
+    const cached = peek<ReceivedStarsData>(cacheKey);
     setReceivedStars(cached ?? null);
     setStarsError("");
     const controller = new AbortController();
-    swr<ReceivedStarsData>(CACHE_KEY.stars, (signal) => fetchReceivedStars(false, signal), {
+    swr<ReceivedStarsData>(cacheKey, (signal) => fetchReceivedStars(cacheKey, signal), {
       signal: controller.signal,
     }).promise
       .then((data) => {
@@ -328,7 +329,7 @@ export function App() {
         if (!controller.signal.aborted && err.name !== "AbortError") setStarsError(err.message);
       });
     return () => controller.abort();
-  }, [tab, authState, activeAccountId, starsEnabled]);
+  }, [tab, authState, activeAccountId, starsEnabled, accountsLoading, authLogin]);
 
   useEffect(() => {
     if (authState !== "authenticated") return;

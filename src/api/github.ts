@@ -296,8 +296,8 @@ export function fetchCIHealth(fresh = false, signal?: AbortSignal): Promise<CIHe
   return readJson<CIHealthData>(`/api/ci-health${fresh ? "?fresh=1" : ""}`, withSignal(signal), "/api/ci-health");
 }
 
-export function fetchReceivedStars(fresh = false, signal?: AbortSignal): Promise<ReceivedStarsData> {
-  return readJson<ReceivedStarsData>(`/api/received-stars${fresh ? "?fresh=1" : ""}`, withSignal(signal), "/api/received-stars");
+export function fetchReceivedStars(cacheKey: string, signal?: AbortSignal): Promise<ReceivedStarsData> {
+  return readJson<ReceivedStarsData>("/api/received-stars", withSignal(signal), cacheKey);
 }
 
 export function fetchNotifications(fresh = false, signal?: AbortSignal): Promise<NotificationsData> {
