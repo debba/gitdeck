@@ -5,6 +5,7 @@ import {
   fetchCIHealth,
   fetchDailyDigests,
   fetchNotifications,
+  fetchReceivedStars,
   fetchRepoInsights,
   logoutAuth,
   markAllNotificationsRead,
@@ -22,7 +23,7 @@ import { Footer } from "./components/Footer";
 import { TopBar } from "./components/TopBar";
 import { SidebarControls, type InboxSidebarState } from "./components/SidebarControls";
 import { Pagination } from "./components/common/Pagination";
-import { BoardIcon, BookIcon, ExportIcon, InboxIcon, IssueIcon, LoadingIcon, PulseIcon } from "./components/common/Icons";
+import { BoardIcon, BookIcon, ExportIcon, InboxIcon, IssueIcon, LoadingIcon, PulseIcon, StarIcon } from "./components/common/Icons";
 import { IssueList } from "./components/views/IssueList";
 import { PullRequestList } from "./components/views/PullRequestList";
 import { DailyDigestView } from "./components/views/DailyDigestView";
@@ -31,6 +32,7 @@ import { InsightsView } from "./components/views/InsightsView";
 import { RepoGrid } from "./components/views/RepoGrid";
 import { KanbanView } from "./components/views/KanbanView";
 import { CIHealthView } from "./components/views/CIHealthView";
+import { StarsView } from "./components/views/StarsView";
 import type {
   CIHealthData,
   DailyDigestEntry,
@@ -38,6 +40,7 @@ import type {
   DigestPeriod,
   GhNotification,
   GhRepo,
+  ReceivedStarsData,
   RepoCIHealth,
   RepoInsight,
   RepoInsightsData,
@@ -68,7 +71,7 @@ import { useI18n } from "./i18n/I18nProvider";
 import { useAccounts, useCapability } from "./contexts/AccountContext";
 import { useDashboardData } from "./hooks/useDashboardData";
 
-type Tab = "inbox" | "repos" | "issues" | "prs" | "kanban" | "insights" | "alerts" | "ci" | "digests";
+type Tab = "inbox" | "repos" | "issues" | "prs" | "kanban" | "insights" | "alerts" | "ci" | "digests" | "stars";
 type Theme = "dark" | "light" | "auto";
 type TextSize = "small" | "normal" | "large";
 
@@ -82,6 +85,7 @@ const TAB_ROUTES: Record<Tab, string> = {
   alerts: "/alerts",
   ci: "/ci",
   digests: "/daily",
+  stars: "/stars",
 };
 
 const ROUTE_TABS = new Map<string, Tab>(Object.entries(TAB_ROUTES).map(([tab, route]) => [route, tab as Tab]));
@@ -110,6 +114,7 @@ const CACHE_KEY = {
   insights: "/api/repo-insights",
   digests: "/api/daily-digests",
   ciHealth: "/api/ci-health",
+  stars: "/api/received-stars",
 } as const;
 
 const defaultIssueFilters = (): IssueFilters => ({
@@ -166,6 +171,7 @@ export function App() {
   const { t } = useI18n();
   const countText = (value: number, ready: boolean) => ready ? formatNumber(value) : t("common.loading");
   const projectsEnabled = useCapability("projects");
+  const starsEnabled = useCapability("stargazerHistory");
   const { active: activeAccount, loading: accountsLoading } = useAccounts();
   const activeAccountId = activeAccount?.id ?? null;
   const location = useLocation();
@@ -192,6 +198,8 @@ export function App() {
   const [ciHealth, setCiHealth] = useState<RepoCIHealth[]>([]);
   const [insightsLoaded, setInsightsLoaded] = useState(false);
   const [ciLoaded, setCiLoaded] = useState(false);
+  const [receivedStars, setReceivedStars] = useState<ReceivedStarsData | null>(null);
+  const [starsError, setStarsError] = useState("");
   const [digestsLoaded, setDigestsLoaded] = useState(false);
   const [notificationsLoaded, setNotificationsLoaded] = useState(false);
   const [boardLoaded, setBoardLoaded] = useState(false);
@@ -232,6 +240,7 @@ export function App() {
     setRepoInsights([]);
     setDailyDigests([]);
     setCiHealth([]);
+    setReceivedStars(null);
     setInsightsLoaded(false);
     setCiLoaded(false);
     setDigestsLoaded(false);
@@ -304,6 +313,25 @@ export function App() {
   }, [tab, authState, activeAccountId]);
 
   useEffect(() => {
+    if (authState !== "authenticated" || tab !== "stars" || !starsEnabled || accountsLoading) return;
+    const cacheKey = `${CACHE_KEY.stars}:${activeAccountId ?? authLogin}`;
+    const cached = peek<ReceivedStarsData>(cacheKey);
+    setReceivedStars(cached ?? null);
+    setStarsError("");
+    const controller = new AbortController();
+    swr<ReceivedStarsData>(cacheKey, (signal) => fetchReceivedStars(cacheKey, signal), {
+      signal: controller.signal,
+    }).promise
+      .then((data) => {
+        if (!controller.signal.aborted) setReceivedStars(data);
+      })
+      .catch((err: Error) => {
+        if (!controller.signal.aborted && err.name !== "AbortError") setStarsError(err.message);
+      });
+    return () => controller.abort();
+  }, [tab, authState, activeAccountId, starsEnabled, accountsLoading, authLogin]);
+
+  useEffect(() => {
     if (authState !== "authenticated") return;
     if (tab !== "digests") return;
     const cacheKey = digestPeriod === "day" ? CACHE_KEY.digests : `${CACHE_KEY.digests}?period=${digestPeriod}`;
@@ -344,6 +372,7 @@ export function App() {
     setRepoInsights([]);
     setDailyDigests([]);
     setCiHealth([]);
+    setReceivedStars(null);
     setInsightsLoaded(false);
     setCiLoaded(false);
     setDigestsLoaded(false);
@@ -376,6 +405,7 @@ export function App() {
     document.body.classList.toggle("tab-alerts", tab === "alerts");
     document.body.classList.toggle("tab-ci", tab === "ci");
     document.body.classList.toggle("tab-digests", tab === "digests");
+    document.body.classList.toggle("tab-stars", tab === "stars");
     document.body.classList.toggle("filters-open", filtersOpen);
   }, [tab, filtersOpen]);
 
@@ -704,6 +734,9 @@ export function App() {
     { key: "alerts" as const, label: t("tabs.alerts"), count: totalSecurityAlerts, ready: insightsLoaded, icon: <PulseIcon /> },
     { key: "ci" as const, label: t("tabs.ci"), count: ciHealth.length, ready: ciLoaded, icon: <PulseIcon /> },
     { key: "digests" as const, label: t("tabs.digest"), count: dailyDigests.length, ready: digestsLoaded, icon: <PulseIcon /> },
+    ...(starsEnabled
+      ? [{ key: "stars" as const, label: t("tabs.stars"), count: receivedStars?.stars.length ?? 0, ready: Boolean(receivedStars), icon: <StarIcon /> }]
+      : []),
     ...(projectsEnabled
       ? [{ key: "kanban" as const, label: t("tabs.board"), count: boardCount, ready: boardLoaded, icon: <BoardIcon /> }]
       : []),
@@ -961,6 +994,15 @@ export function App() {
               </section>
               <DailyDigestView digests={dailyDigests} period={digestPeriod} onPeriodChange={setDigestPeriod} />
             </div>
+          ) : null}
+
+          {tab === "stars" ? (
+            <StarsView
+              data={receivedStars}
+              error={starsEnabled ? starsError : t("stars.unsupported")}
+              reposByName={reposByName}
+              onRepoClick={openRepoModal}
+            />
           ) : null}
 
           {tab === "kanban" && projectsEnabled ? <KanbanView onCountChange={(count) => { setBoardCount(count); setBoardLoaded(true); }} /> : null}

@@ -171,6 +171,21 @@ export interface StargazerNode {
   node: { login: string; avatarUrl: string; url: string };
 }
 
+export interface ReceivedStar {
+  starredAt: string;
+  repo: string;
+  repoUrl: string;
+  user: { login: string; avatarUrl: string; url: string };
+}
+
+export interface ReceivedStarsData {
+  ok: true;
+  stars: ReceivedStar[];
+  repoCount: number;
+  totalStars: number;
+  fetchedAt: string;
+}
+
 export interface ForkNode {
   nameWithOwner: string;
   owner: { login: string; avatarUrl: string };

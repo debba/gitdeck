@@ -6,6 +6,7 @@ import { finishGitLabOAuth, startGitLabOAuth } from "../gitlabOAuth";
 import { sendJson, sendRedirect } from "../http";
 import { invalidateNotificationsCache } from "../notifications";
 import { authStatus, isClientIdConfigured, logout, pollDeviceFlow, startDeviceFlow } from "../oauth";
+import { invalidateReceivedStarsCache } from "../receivedStars";
 import type { AppRouter, RouteContext } from "../router";
 import { sendError } from "./shared";
 
@@ -58,6 +59,7 @@ async function signOut(ctx: RouteContext): Promise<void> {
   invalidateDataCache();
   invalidateNotificationsCache();
   invalidateCIHealthCache();
+  invalidateReceivedStarsCache();
   sendJson(ctx.res, 200, { ok: true });
 }
 

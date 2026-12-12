@@ -90,3 +90,31 @@ query($owner:String!, $name:String!) {
     }
   }
 }`;
+
+export const RECEIVED_STARS_QUERY = `
+query($cursor:String, $stargazers:Int!) {
+  viewer {
+    repositories(first:50, after:$cursor, ownerAffiliations:[OWNER], orderBy:{field:STARGAZERS, direction:DESC}) {
+      pageInfo { endCursor hasNextPage }
+      nodes {
+        nameWithOwner
+        url
+        stargazerCount
+        stargazers(first:$stargazers, orderBy:{field:STARRED_AT, direction:DESC}) {
+          pageInfo { endCursor hasNextPage }
+          edges { starredAt node { login avatarUrl(size:64) url } }
+        }
+      }
+    }
+  }
+}`;
+
+export const RECEIVED_STARS_PAGE_QUERY = `
+query($owner:String!, $name:String!, $cursor:String, $stargazers:Int!) {
+  repository(owner:$owner, name:$name) {
+    stargazers(first:$stargazers, after:$cursor, orderBy:{field:STARRED_AT, direction:DESC}) {
+      pageInfo { endCursor hasNextPage }
+      edges { starredAt node { login avatarUrl(size:64) url } }
+    }
+  }
+}`;

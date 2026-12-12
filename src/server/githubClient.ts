@@ -35,7 +35,10 @@ function authHeaders(token: string, extra?: Record<string, string>): Record<stri
 }
 
 export async function gql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
-  const token = await getToken();
+  return gqlWithToken<T>(await getToken(), query, variables);
+}
+
+export async function gqlWithToken<T>(token: string, query: string, variables: Record<string, unknown>): Promise<T> {
   const response = await fetch(GRAPHQL_URL, {
     method: "POST",
     headers: {

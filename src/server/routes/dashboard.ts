@@ -2,6 +2,7 @@ import { getCIHealthCached } from "../ciHealth";
 import { getIssuesCached, getPullRequestsCached, getReposCached } from "../dashboardData";
 import { handleDailyDigests } from "../digests";
 import { sendPayload } from "../http";
+import { getReceivedStarsCached } from "../receivedStars";
 import { handleRepoInsights } from "../repoInsights";
 import type { AppRouter, RouteContext, RouteHandler } from "../router";
 
@@ -19,6 +20,7 @@ export function registerDashboardRoutes(router: AppRouter): void {
   router.get("/api/issues", cachedPayload(getIssuesCached));
   router.get("/api/prs", cachedPayload(getPullRequestsCached));
   router.get("/api/ci-health", cachedPayload(getCIHealthCached));
+  router.get("/api/received-stars", cachedPayload(getReceivedStarsCached));
   router.get("/api/repo-insights", ({ req, res, url }) => handleRepoInsights(req, res, url));
   router.get("/api/daily-digests", ({ req, res }) => handleDailyDigests(req, res));
 }

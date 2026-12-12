@@ -18,6 +18,7 @@ import { invalidateNotificationsCache } from "../notifications";
 import { getProviderMetrics } from "../providerDiagnostics";
 import { GitLabProvider } from "../providers/gitlab";
 import { getProvider, getProviderForAccount, resetProviderCache } from "../providers/registry";
+import { invalidateReceivedStarsCache } from "../receivedStars";
 import type { AppRouter, RouteContext } from "../router";
 import { sendError } from "./shared";
 
@@ -41,6 +42,7 @@ function invalidateAccountCaches(): void {
   invalidateDataCache();
   invalidateNotificationsCache();
   invalidateCIHealthCache();
+  invalidateReceivedStarsCache();
 }
 
 async function summariseAccount(account: StoredAccount, activeId: string | null): Promise<AccountSummary> {
