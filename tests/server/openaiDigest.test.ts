@@ -62,3 +62,67 @@ describe("OpenAI digest prompts", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("OpenAI-compatible endpoints", () => {
+  const draft = { headline: "Daily update", briefing: ["Stars increased", "Issues stable", "Review security alerts"] };
+
+  function mockResponsesApi() {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({
+      output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(draft) }] }],
+    }), { headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  function mockChatApi() {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({
+      choices: [{ message: { role: "assistant", content: JSON.stringify(draft) } }],
+    }), { headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  it("calls the OpenAI Responses API by default", async () => {
+    const fetchMock = mockResponsesApi();
+
+    await maybeGenerateOpenAIDigest(repositoryDigest);
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.openai.com/v1/responses");
+  });
+
+  it("uses OPENAI_BASE_URL without a trailing slash", async () => {
+    vi.stubEnv("OPENAI_BASE_URL", "http://proxy.local:3456/v1/");
+    const fetchMock = mockResponsesApi();
+
+    const result = await maybeGenerateOpenAIDigest(repositoryDigest);
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://proxy.local:3456/v1/responses");
+    expect(result).toMatchObject(draft);
+  });
+
+  it("sends a Chat Completions request when OPENAI_API_MODE is chat", async () => {
+    vi.stubEnv("OPENAI_BASE_URL", "http://proxy.local:3456/v1");
+    vi.stubEnv("OPENAI_API_MODE", "chat");
+    const fetchMock = mockChatApi();
+
+    const result = await maybeGenerateOpenAIDigest(repositoryDigest);
+    const payload = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)) as {
+      messages: Array<{ role: string; content: string }>;
+      response_format: { type: string; json_schema: { name: string } };
+    };
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://proxy.local:3456/v1/chat/completions");
+    expect(payload.messages.map((message) => message.role)).toEqual(["system", "user"]);
+    expect(payload.messages[1].content.split("\n")).toContain("Security alerts: 2");
+    expect(payload.response_format).toMatchObject({ type: "json_schema", json_schema: { name: "daily_digest" } });
+    expect(result).toMatchObject(draft);
+  });
+
+  it("rejects an unknown OPENAI_API_MODE before calling the API", async () => {
+    vi.stubEnv("OPENAI_API_MODE", "completions");
+    const fetchMock = mockResponsesApi();
+
+    await expect(maybeGenerateOpenAIDigest(repositoryDigest)).rejects.toThrow("Unsupported OPENAI_API_MODE");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
