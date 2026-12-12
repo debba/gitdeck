@@ -1,10 +1,10 @@
-export type DashboardTab = "inbox" | "repos" | "issues" | "prs" | "kanban" | "insights" | "alerts" | "ci" | "digests";
+export type DashboardTab = "inbox" | "repos" | "issues" | "prs" | "kanban" | "insights" | "alerts" | "ci" | "digests" | "stars";
 
 export type DashboardResource = "repos" | "issues" | "prs";
 
 /**
  * Returns only the base provider datasets needed to render the current view.
- * Expensive, view-specific resources (notifications, insights, CI and digests)
+ * Expensive, view-specific resources (notifications, insights, CI, digests and stars)
  * are loaded by their own effects when that view is active.
  */
 export function dataRequirementsForTab(
@@ -37,6 +37,7 @@ export function dataRequirementsForTab(
       resources.add("prs");
       break;
     case "ci":
+    case "stars":
       resources.add("repos");
       break;
     case "kanban":

@@ -12,7 +12,8 @@ export type PaletteTab =
   | "insights"
   | "alerts"
   | "ci"
-  | "digests";
+  | "digests"
+  | "stars";
 
 interface CommandPaletteProps {
   repos: GhRepo[];
@@ -45,6 +46,7 @@ const TAB_DEFS: { key: PaletteTab; labelKey: TranslationKey }[] = [
   { key: "alerts", labelKey: "tabs.alerts" },
   { key: "ci", labelKey: "tabs.ci" },
   { key: "digests", labelKey: "tabs.digest" },
+  { key: "stars", labelKey: "tabs.stars" },
   { key: "kanban", labelKey: "tabs.board" },
 ];
 

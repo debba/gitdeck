@@ -11,6 +11,7 @@ describe("dataRequirementsForTab", () => {
     expect([...dataRequirementsForTab("issues")]).toEqual(["repos", "issues"]);
     expect([...dataRequirementsForTab("prs")]).toEqual(["repos", "prs"]);
     expect([...dataRequirementsForTab("ci")]).toEqual(["repos"]);
+    expect([...dataRequirementsForTab("stars")]).toEqual(["repos"]);
     expect([...dataRequirementsForTab("digests")]).toEqual([]);
     expect([...dataRequirementsForTab("kanban")]).toEqual([]);
   });
