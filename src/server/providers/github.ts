@@ -301,8 +301,10 @@ export class GitHubProvider implements Provider {
         if (orgs.status === 401) return { ok: false, error: "authentication required", needsAuth: true };
         return { ok: false, error: `/user/orgs: ${orgs.error}` };
       }
+      // Accounts that are neither you nor your orgs, e.g. a personal account you collaborate on.
+      const extra = (process.env.GITDECK_EXTRA_OWNERS ?? "").split(",").map((name) => name.trim());
       const owners = Array.from(
-        new Set([user.data.login, ...orgs.data.map((entry) => entry.login)].filter(Boolean)),
+        new Set([user.data.login, ...orgs.data.map((entry) => entry.login), ...extra].filter(Boolean)),
       );
       return { ok: true, owners };
     } catch (error) {

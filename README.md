@@ -127,6 +127,7 @@ The server reads its configuration from environment variables:
 | `GITHUB_TOKEN`         | only `token` | —                                          | Personal access token used when `GH_AUTH_MODE=token` |
 | `HOST`                 | no       | `127.0.0.1`                                    | Interface the server binds to                    |
 | `PORT`                 | no       | `8765`                                         | Port the server listens on                       |
+| `GITDECK_EXTRA_OWNERS` | no       |                                                | Comma-separated GitHub accounts to list besides your own and your orgs |
 | `OPENAI_API_KEY`       | no       | —                                              | Enables AI-generated daily digest narratives     |
 | `GITLAB_CLIENT_ID`     | no       | —                                              | Enables GitLab OAuth when paired with `GITLAB_CLIENT_SECRET` |
 | `GITLAB_CLIENT_SECRET` | no       | —                                              | OAuth application secret for the selected GitLab instance |
