@@ -220,4 +220,13 @@ describe("GitHubProvider.listOwners", () => {
 
     expect(outcome).toEqual({ ok: true, owners: ["alice", "acme", "bob", "carol"] });
   });
+
+  it("treats owner names as case-insensitive and keeps the first spelling", async () => {
+    vi.stubEnv("GITDECK_EXTRA_OWNERS", "Alice,ACME,Bob,bob");
+    stubOwners();
+
+    const outcome = await new GitHubProvider(config).listOwners(account);
+
+    expect(outcome).toEqual({ ok: true, owners: ["alice", "acme", "Bob"] });
+  });
 });
