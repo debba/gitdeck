@@ -192,3 +192,41 @@ describe("GitHubProvider.listPullRequests", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("GitHubProvider.listOwners", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function stubOwners(): void {
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request) => {
+      if (String(url).endsWith("/user/orgs")) return json([{ login: "acme" }]);
+      return json({ login: "alice" });
+    }));
+  }
+
+  it("lists the user and their organizations when no extra owners are set", async () => {
+    vi.stubEnv("GITDECK_EXTRA_OWNERS", "");
+    stubOwners();
+
+    const outcome = await new GitHubProvider(config).listOwners(account);
+
+    expect(outcome).toEqual({ ok: true, owners: ["alice", "acme"] });
+  });
+
+  it("adds extra owners, trimming names and dropping empty and duplicate entries", async () => {
+    vi.stubEnv("GITDECK_EXTRA_OWNERS", " bob , ,acme,carol,bob,");
+    stubOwners();
+
+    const outcome = await new GitHubProvider(config).listOwners(account);
+
+    expect(outcome).toEqual({ ok: true, owners: ["alice", "acme", "bob", "carol"] });
+  });
+
+  it("treats owner names as case-insensitive and keeps the first spelling", async () => {
+    vi.stubEnv("GITDECK_EXTRA_OWNERS", "Alice,ACME,Bob,bob");
+    stubOwners();
+
+    const outcome = await new GitHubProvider(config).listOwners(account);
+
+    expect(outcome).toEqual({ ok: true, owners: ["alice", "acme", "Bob"] });
+  });
+});
