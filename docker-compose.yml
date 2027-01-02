@@ -11,6 +11,8 @@ services:
       GITHUB_OAUTH_SCOPES: ${GITHUB_OAUTH_SCOPES:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_DIGEST_MODEL: ${OPENAI_DIGEST_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_API_MODE: ${OPENAI_API_MODE:-}
     volumes:
       - gitdeck-data:/home/node/.gitdeck
 
