@@ -36,7 +36,12 @@ const dashboardDigest: DailyDigestRecord = {
   repos: [repositoryDigest],
 };
 
-beforeEach(() => vi.stubEnv("OPENAI_API_KEY", "test-key"));
+beforeEach(() => {
+  vi.stubEnv("OPENAI_API_KEY", "test-key");
+  // Clear settings that the shell may export, so each test starts from the defaults.
+  vi.stubEnv("OPENAI_BASE_URL", undefined);
+  vi.stubEnv("OPENAI_API_MODE", undefined);
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -124,5 +129,32 @@ describe("OpenAI-compatible endpoints", () => {
 
     await expect(maybeGenerateOpenAIDigest(repositoryDigest)).rejects.toThrow("Unsupported OPENAI_API_MODE");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("invalid model output", () => {
+  const validBriefing = ["Stars increased", "Issues stable", "Review security alerts"];
+  const invalidReplies = [
+    { name: "a briefing that is a string", text: JSON.stringify({ headline: "Daily update", briefing: "All clear" }) },
+    { name: "a briefing with two items", text: JSON.stringify({ headline: "Daily update", briefing: validBriefing.slice(0, 2) }) },
+    { name: "a briefing item that is not a string", text: JSON.stringify({ headline: "Daily update", briefing: ["Stars increased", "Issues stable", 3] }) },
+    { name: "a missing headline", text: JSON.stringify({ briefing: validBriefing }) },
+    { name: "a JSON null", text: "null" },
+    { name: "text that is not JSON", text: "All clear today." },
+  ];
+
+  it.each(invalidReplies)("falls back to the plain digest in chat mode for $name", async ({ text }) => {
+    vi.stubEnv("OPENAI_API_MODE", "chat");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: text } }] }))));
+
+    await expect(maybeGenerateOpenAIDigest(repositoryDigest)).resolves.toBeNull();
+  });
+
+  it.each(invalidReplies)("falls back to the plain digest in responses mode for $name", async ({ text }) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      output: [{ type: "message", content: [{ type: "output_text", text }] }],
+    }))));
+
+    await expect(maybeGenerateOpenAIDigest(repositoryDigest)).resolves.toBeNull();
   });
 });

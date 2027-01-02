@@ -103,6 +103,21 @@ function extractChatText(response: ChatCompletionsResponse): string {
   return (response.choices?.[0]?.message?.content || "").trim();
 }
 
+// Not every OpenAI-compatible server enforces the JSON schema, so check the reply before it is saved.
+function parseDigestDraft(text: string): { headline: string; briefing: string[] } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const { headline, briefing } = parsed as { headline?: unknown; briefing?: unknown };
+  if (typeof headline !== "string") return null;
+  if (!Array.isArray(briefing) || briefing.length !== 3 || !briefing.every((item) => typeof item === "string")) return null;
+  return { headline, briefing };
+}
+
 function buildResponsesBody(prompt: string) {
   return {
     model: OPENAI_DIGEST_MODEL,
@@ -165,11 +180,12 @@ export async function maybeGenerateOpenAIDigest(record: DailyDigestRecord | Dail
     : extractText(await response.json() as ResponsesApiResponse);
   if (!text) return null;
 
-  const parsed = JSON.parse(text) as { headline: string; briefing: string[] };
+  const draft = parseDigestDraft(text);
+  if (!draft) return null;
   return {
     model: OPENAI_DIGEST_MODEL,
-    headline: parsed.headline,
-    briefing: parsed.briefing,
+    headline: draft.headline,
+    briefing: draft.briefing,
     generatedAt: new Date().toISOString(),
   };
 }
